@@ -48,7 +48,7 @@ async def get_students(request: Request):
 
     students = await collection.find().to_list(length=100)
 
-    return [serialize_student(student) for student in students[1:]]
+    return [serialize_student(student) for student in students]
 
 
 # GET ONE STUDENT
@@ -61,7 +61,7 @@ async def get_student(student_id: str, request: Request):
     collection = request.app.state.student_collection
 
     student = await collection.find_one(
-        {"student_id": ObjectId(student_id)}
+        {"_id": ObjectId(student_id)}
     )
 
     if student is None:
@@ -89,7 +89,7 @@ async def update_student(
         raise HTTPException(status_code=400, detail="No fields provided")
 
     result = await collection.update_one(
-        {"student_id": ObjectId(student_id)},
+        {"_id": ObjectId(student_id)},
         {"$set": update_data}
     )
 
@@ -113,7 +113,7 @@ async def delete_student(student_id: str, request: Request):
     collection = request.app.state.student_collection
 
     result = await collection.delete_one(
-        {"student_id": ObjectId(student_id)}
+        {"_id": ObjectId(student_id)}
     )
 
     if result.deleted_count == 0:
